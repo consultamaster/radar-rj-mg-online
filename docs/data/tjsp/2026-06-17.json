@@ -1,38 +1,34 @@
 [
   {
-    "numeroProcesso": "41071912220268260100",
+    "numeroProcesso": "40012066920268260260",
     "classeId": 108,
     "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
-    "dataAjuizamento": "2026-06-17T10:56:14",
-    "orgaoJulgador": "Juízo Titular II - 1ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
+    "dataAjuizamento": "2026-06-17T10:46:27",
+    "orgaoJulgador": "Juízo Titular I - 2ªVara Reg. Comp. Empresarial e Conflitos à Arbitragem Foro Espec. 1ª,7ªe 9ª RAJs",
     "assuntos": [
-      "Recuperação judicial e Falência",
-      "Convolação de recuperação judicial em falência",
-      "Classificação de créditos",
-      "Concurso de Credores"
+      "Nota Promissória"
     ],
     "novo": false
   },
   {
-    "numeroProcesso": "40004176420268260359",
+    "numeroProcesso": "41074597620268260100",
     "classeId": 129,
     "classe": "Recuperação Judicial",
-    "dataAjuizamento": "2026-06-17T11:22:45",
-    "orgaoJulgador": "Juízo Titular I - Vara Reg. Comp. Empresarial e Conflitos à Arbitragem Foro Espec. 2ª,5ªe 8ª RAJs",
+    "dataAjuizamento": "2026-06-17T14:09:08",
+    "orgaoJulgador": "Juízo Auxiliar - 3ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
     "assuntos": [
-      "Recuperação judicial e Falência",
-      "Concurso de Credores"
+      "Recuperação judicial e Falência"
     ],
     "novo": false
   },
   {
-    "numeroProcesso": "41078901320268260100",
+    "numeroProcesso": "41076831420268260100",
     "classeId": 108,
     "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
-    "dataAjuizamento": "2026-06-17T17:17:24",
-    "orgaoJulgador": "Juízo Titular II - 1ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
+    "dataAjuizamento": "2026-06-17T16:06:49",
+    "orgaoJulgador": "Juízo Auxiliar - 3ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
     "assuntos": [
-      "Recuperação judicial e Falência"
+      "Depósito Elisivo"
     ],
     "novo": false
   },

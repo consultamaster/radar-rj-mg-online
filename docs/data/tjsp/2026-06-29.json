@@ -31,5 +31,16 @@
       "Recuperação judicial e Falência"
     ],
     "novo": false
+  },
+  {
+    "numeroProcesso": "41165067420268260100",
+    "classeId": 108,
+    "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
+    "dataAjuizamento": "2026-06-29T18:47:26",
+    "orgaoJulgador": "Juízo Titular II - 1ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
+    "assuntos": [
+      "Recuperação judicial e Falência"
+    ],
+    "novo": false
   }
 ]

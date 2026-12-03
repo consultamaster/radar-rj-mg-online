@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "numeroProcesso": "40767774120268260100",
+    "classeId": 108,
+    "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
+    "dataAjuizamento": "2026-05-06T10:55:54",
+    "orgaoJulgador": "Juízo Auxiliar - 3ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
+    "assuntos": [
+      "Duplicata"
+    ],
+    "novo": false
+  }
+]
