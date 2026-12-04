@@ -11,6 +11,18 @@
     "novo": false
   },
   {
+    "numeroProcesso": "40527551620268260100",
+    "classeId": 108,
+    "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
+    "dataAjuizamento": "2026-03-30T19:19:31",
+    "orgaoJulgador": "Juízo Titular I - 3ª Vara de Falências e Recuperações Judiciais - Foro Central Cível",
+    "assuntos": [
+      "Inadimplemento",
+      "Limitada"
+    ],
+    "novo": false
+  },
+  {
     "numeroProcesso": "40001452820268260373",
     "classeId": 129,
     "classe": "Recuperação Judicial",

@@ -12,6 +12,18 @@
     "novo": false
   },
   {
+    "numeroProcesso": "10009900820268260278",
+    "classeId": 108,
+    "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
+    "dataAjuizamento": "2026-03-25T09:43:33",
+    "orgaoJulgador": "03 CIVEL DE ITAQUAQUECETUBA",
+    "assuntos": [
+      "Concurso de Credores",
+      "Liquidação"
+    ],
+    "novo": false
+  },
+  {
     "numeroProcesso": "40048084820268260008",
     "classeId": 129,
     "classe": "Recuperação Judicial",
