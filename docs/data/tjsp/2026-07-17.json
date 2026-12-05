@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "numeroProcesso": "10116758120268260114",
+    "classeId": 129,
+    "classe": "Recuperação Judicial",
+    "dataAjuizamento": "2026-07-17T14:08:41",
+    "orgaoJulgador": "11 CIVEL DE CAMPINAS",
+    "assuntos": [
+      "Concurso de Credores"
+    ],
+    "novo": false
+  }
+]
