@@ -44,6 +44,18 @@
     "novo": false
   },
   {
+    "numeroProcesso": "40003322820268260408",
+    "classeId": 129,
+    "classe": "Recuperação Judicial",
+    "dataAjuizamento": "2026-01-29T19:58:17",
+    "orgaoJulgador": "Juízo Titular I - Vara Reg. Comp. Empresarial e Conflitos à Arbitragem Foro Espec. 3ªe 6ª RAJs ",
+    "assuntos": [
+      "Recuperação judicial e Falência",
+      "Tutela de Urgência"
+    ],
+    "novo": false
+  },
+  {
     "numeroProcesso": "40133636920268260100",
     "classeId": 108,
     "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
