@@ -20,16 +20,5 @@
       "Concurso de Credores"
     ],
     "novo": false
-  },
-  {
-    "numeroProcesso": "10117577320268260224",
-    "classeId": 108,
-    "classe": "Falência de Empresários, Sociedades Empresáriais, Microempresas e Empresas de Pequeno Porte",
-    "dataAjuizamento": "2026-07-07T16:21:52",
-    "orgaoJulgador": "07 CIVEL DE GUARULHOS",
-    "assuntos": [
-      "Autofalência"
-    ],
-    "novo": false
   }
 ]
