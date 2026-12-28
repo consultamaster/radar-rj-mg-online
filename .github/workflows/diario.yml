@@ -33,6 +33,7 @@ jobs:
       TRIBUNAL: ${{ inputs.tribunal || 'todos' }}
       DE: ${{ inputs.de }}
       ATE: ${{ inputs.ate }}
+      DATAJUD_API_KEY: ${{ secrets.DATAJUD_API_KEY }}
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4

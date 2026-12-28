@@ -44,7 +44,21 @@ const path = require('path');
 // publicamente pelo próprio CNJ (a mesma para todos os usuários).
 // Se parar de funcionar, confira a chave vigente em:
 // https://datajud-wiki.cnj.jus.br/api-publica/acesso
-const API_KEY = 'cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==';
+// A chave pode ser trocada pelo CNJ a qualquer momento. Se o robô começar a
+// falhar com HTTP 401/403, confira a chave vigente na página acima e atualize
+// o valor abaixo (ou defina a variável de ambiente DATAJUD_API_KEY).
+//
+// No GitHub, a chave fica guardada como "segredo" (Settings > Secrets and
+// variables > Actions > DATAJUD_API_KEY) e é entregue ao script pelo workflow.
+// Se alguém colar a linha inteira ("Authorization: APIKey xxxx"), o prefixo é ignorado.
+const CHAVE_EMBUTIDA = '';
+const API_KEY = (process.env.DATAJUD_API_KEY || CHAVE_EMBUTIDA)
+  .trim()
+  .replace(/^(Authorization:\s*)?APIKey\s+/i, '')
+  .trim();
+
+// Erro que interrompe a execução inteira (não adianta tentar os outros meses)
+class ErroFatal extends Error {}
 
 // Tribunais suportados. Cada um grava numa pasta própria e tem o seu
 // próprio histórico de "já vistos". O TJMG mantém os caminhos originais.
@@ -207,6 +221,12 @@ function esperaDaTentativa(tentativa) {
 }
 
 async function requisitar(body, tentativa = 1) {
+  if (!API_KEY) {
+    throw new ErroFatal(
+      'Nenhuma chave de acesso configurada. Crie o segredo DATAJUD_API_KEY no GitHub (Settings > Secrets and variables > Actions) ' +
+      'com a chave vigente de https://datajud-wiki.cnj.jus.br/api-publica/acesso — ou defina a variável de ambiente DATAJUD_API_KEY ao rodar no computador.'
+    );
+  }
   let resp;
   try {
     resp = await fetch(ENDPOINT, {
@@ -237,12 +257,35 @@ async function requisitar(body, tentativa = 1) {
     return requisitar(body, tentativa + 1);
   }
 
+  if (resp.status === 401 || resp.status === 403) {
+    throw new ErroFatal(
+      `A API do CNJ recusou a chave de acesso (HTTP ${resp.status}). A chave pública provavelmente foi trocada: ` +
+      'confira a chave vigente em https://datajud-wiki.cnj.jus.br/api-publica/acesso e atualize a chave no consultar.js.'
+    );
+  }
+
   if (!resp.ok) {
     const texto = (await resp.text()).slice(0, 300);
     throw new Error(`Erro na API DataJud (HTTP ${resp.status}): ${texto}`);
   }
 
-  return resp.json();
+  const json = await resp.json();
+
+  // O CNJ às vezes responde "200 OK" mas com resultado incompleto (parte da
+  // base não respondeu a tempo). Isso NÃO pode ser tratado como resposta
+  // completa — senão dados bons seriam substituídos por dados parciais.
+  const parcial = json && (json.timed_out || (json._shards && json._shards.failed > 0));
+  if (parcial) {
+    if (tentativa < MAX_TENTATIVAS) {
+      const espera = esperaDaTentativa(tentativa);
+      console.log(`  Resposta incompleta do CNJ (parte da base não respondeu) — tentando de novo em ${Math.round(espera / 1000)}s (tentativa ${tentativa}/${MAX_TENTATIVAS})...`);
+      await aguardar(espera);
+      return requisitar(body, tentativa + 1);
+    }
+    throw new Error('Resposta incompleta do CNJ mesmo após várias tentativas (parte da base não respondeu).');
+  }
+
+  return json;
 }
 
 // Divide o período em blocos de, no máximo, um mês. Cada bloco é paginado
@@ -306,7 +349,9 @@ async function buscarIntervalo(deISO, ateISO, comarca) {
   const inicio = Date.now();
   let todos = [];
   const falhas = [];
-  for (const [ini, fim] of dividirEmMeses(deISO, ateISO)) {
+  // Do mês mais RECENTE para o mais antigo: se o tempo acabar, o que fica
+  // de fora são os meses antigos, não os recentes.
+  for (const [ini, fim] of dividirEmMeses(deISO, ateISO).reverse()) {
     if (Date.now() - inicio > PRAZO_MAXIMO_MS) {
       console.log(`  ${ini} a ${fim}: PULADO (tempo máximo atingido)`);
       falhas.push([ini, fim]);
@@ -317,6 +362,7 @@ async function buscarIntervalo(deISO, ateISO, comarca) {
       todos = todos.concat(hits);
       console.log(`  ${ini} a ${fim}: ${hits.length} processo(s) (acumulado: ${todos.length})`);
     } catch (err) {
+      if (err instanceof ErroFatal) throw err;
       console.log(`  ${ini} a ${fim}: FALHOU — ${err.message.split('\n')[0]}`);
       falhas.push([ini, fim]);
     }
@@ -332,6 +378,7 @@ async function buscarIntervalo(deISO, ateISO, comarca) {
 async function rodarResync(deISO, ateISO, comarca) {
   console.log(`\nConsultando ${TJ.nome} — período de ${deISO} até ${ateISO}${comarca ? ` — comarca: ${comarca}` : ''}...`);
 
+  console.log(`Chave em uso: ${API_KEY.slice(0, 6)}… (${API_KEY.length} caracteres)`);
   const { hits, falhas } = await buscarIntervalo(deISO, ateISO, comarca);
   const diaEmFalha = (dia) => falhas.some(([i, f]) => dia >= i && dia <= f);
   const vistos = carregarHistorico();
@@ -373,10 +420,20 @@ async function rodarResync(deISO, ateISO, comarca) {
     diasDoIntervalo.push(atual);
     atual = proximoDia(atual);
   }
+  const finalPorDia = new Map();
   for (const dia of diasDoIntervalo) {
     if (diaEmFalha(dia)) continue; // mês que falhou: mantém o arquivo que já existia
-    const processosDoDia = porDia.get(dia) || [];
-    fs.writeFileSync(path.join(DIR_DADOS, `${dia}.json`), JSON.stringify(processosDoDia, null, 2));
+    const arq = path.join(DIR_DADOS, `${dia}.json`);
+    // Mescla com o que já estava gravado: um processo já encontrado nunca
+    // some por causa de uma resposta incompleta do CNJ.
+    const mapa = new Map();
+    try {
+      for (const e of JSON.parse(fs.readFileSync(arq, 'utf-8'))) mapa.set(e.numeroProcesso, { ...e, novo: false });
+    } catch (e) { /* sem arquivo anterior */ }
+    for (const n of porDia.get(dia) || []) mapa.set(n.numeroProcesso, n);
+    const lista = [...mapa.values()].sort((a, b) => (a.dataAjuizamento + a.numeroProcesso < b.dataAjuizamento + b.numeroProcesso ? -1 : 1));
+    finalPorDia.set(dia, lista);
+    fs.writeFileSync(arq, JSON.stringify(lista, null, 2));
   }
 
   // Índice: reflete exatamente o período consultado
@@ -391,7 +448,7 @@ async function rodarResync(deISO, ateISO, comarca) {
           return { data: dia, total: 0 };
         }
       }
-      return { data: dia, total: (porDia.get(dia) || []).length };
+      return { data: dia, total: (finalPorDia.get(dia) || []).length };
     })
     .sort((a, b) => (a.data < b.data ? 1 : -1));
   fs.writeFileSync(ARQ_INDICE, JSON.stringify(indice, null, 2));
